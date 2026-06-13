@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rockets &amp; Feathers — Oil vs. the Pump, 1970–2026</title>
+<style>
+  :root{
+    --bg0:#0b0e14;
+    --bg1:#141a26;
+    --ink:#e8edf5;
+    --ink-dim:rgba(232,237,245,.55);
+    --ink-faint:rgba(232,237,245,.32);
+    --gold:#ffc94d;
+    --gold-soft:#ffdf94;
+    --implied:#8fa7c9;
+    --warm:#f0584a;
+    --warm-hi:#ff8a6b;
+    --cool:#33c6b8;
+    --cool-hi:#5fd9ff;
+    --grid:rgba(232,237,245,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg0);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* layered dark gradient + vignette */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(64,86,128,.28), transparent 65%),
+      radial-gradient(900px 500px at 85% 110%, rgba(38,84,92,.18), transparent 60%),
+      radial-gradient(closest-side at 50% 50%, transparent 60%, rgba(0,0,0,.45) 130%),
+      linear-gradient(180deg, var(--bg1), var(--bg0) 40%);
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,52px) clamp(16px,3.5vw,44px) 40px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:6px}
+  h1{
+    font-size:clamp(28px,4.2vw,46px);
+    font-weight:750;letter-spacing:-.02em;line-height:1.05;
+  }
+  h1 .rockets{
+    background:linear-gradient(92deg,var(--gold) 10%,var(--warm-hi) 60%,var(--warm) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  h1 .amp{color:var(--ink-faint);font-weight:300;padding:0 .08em}
+  h1 .feathers{
+    background:linear-gradient(92deg,var(--cool-hi) 0%,var(--cool) 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{
+    margin-top:10px;font-size:clamp(13.5px,1.5vw,16px);color:var(--ink-dim);
+    max-width:760px;line-height:1.55;
+  }
+  .sub b{color:var(--ink);font-weight:600}
+  .rangechip{
+    font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+    border:1px solid rgba(232,237,245,.12);border-radius:999px;padding:6px 13px;white-space:nowrap;
+    margin-bottom:6px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
+    margin:22px 0 4px;font-size:12.5px;color:var(--ink-dim);
+  }
+  .legend .item{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .sw-line{width:26px;height:0;border-top:2.5px solid var(--gold);border-radius:2px;box-shadow:0 0 8px rgba(255,201,77,.55)}
+  .sw-line.implied{border-top:2px dashed transparent;border-top:2px solid var(--implied);opacity:.85;box-shadow:none}
+  .sw-band{width:26px;height:11px;border-radius:3px}
+  .sw-band.warm{background:linear-gradient(180deg,rgba(244,113,97,.65),rgba(245,158,11,.3));border:1px solid rgba(255,138,107,.35)}
+  .sw-band.cool{background:linear-gradient(180deg,rgba(95,217,255,.3),rgba(51,198,184,.6));border:1px solid rgba(95,217,255,.3)}
+  #chart{position:relative;margin-top:6px}
+  /* date-range filter */
+  .rangebar{display:flex;align-items:center;gap:14px;margin:10px 2px 2px;flex-wrap:wrap}
+  .rb-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .rb-date{font-size:12.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums;min-width:64px;text-align:center;white-space:nowrap}
+  .rb-track{position:relative;flex:1 1 220px;height:24px}
+  .rb-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);border-radius:99px;background:rgba(232,237,245,.1)}
+  .rb-fill{position:absolute;top:50%;height:4px;transform:translateY(-50%);border-radius:99px;
+    background:linear-gradient(90deg,var(--cool) 0%,var(--gold) 100%);box-shadow:0 0 10px rgba(255,201,77,.22)}
+  .rb-track input[type=range]{position:absolute;inset:0;width:100%;height:24px;margin:0;background:transparent;
+    -webkit-appearance:none;appearance:none;pointer-events:none}
+  .rb-track input[type=range]::-webkit-slider-runnable-track{height:24px;background:transparent}
+  .rb-track input[type=range]::-moz-range-track{background:transparent}
+  .rb-track input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;pointer-events:auto;width:16px;height:16px;margin-top:4px;border-radius:50%;
+    background:#11161f;border:2px solid var(--gold);box-shadow:0 0 9px rgba(255,201,77,.45);
+    cursor:ew-resize;transition:transform .15s ease}
+  .rb-track input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+  .rb-track input[type=range]::-moz-range-thumb{
+    pointer-events:auto;width:12px;height:12px;border-radius:50%;
+    background:#11161f;border:2px solid var(--gold);box-shadow:0 0 9px rgba(255,201,77,.45);cursor:ew-resize}
+  #rbLo::-webkit-slider-thumb{border-color:var(--cool);box-shadow:0 0 9px rgba(51,198,184,.45)}
+  #rbLo::-moz-range-thumb{border-color:var(--cool);box-shadow:0 0 9px rgba(51,198,184,.45)}
+  #rbReset{font:inherit;font-size:11.5px;letter-spacing:.08em;color:var(--ink-dim);background:transparent;
+    border:1px solid rgba(232,237,245,.16);border-radius:999px;padding:5px 13px;cursor:pointer;
+    transition:color .15s ease,border-color .15s ease;visibility:hidden}
+  #rbReset:hover{color:var(--ink);border-color:rgba(255,201,77,.5)}
+  /* small screens (≥375px supported) */
+  #chart svg.small .axis text{font-size:10px}
+  #chart svg.small .axis .unit{font-size:9px}
+  @media (max-width:600px){
+    header{flex-direction:column;align-items:flex-start;gap:10px}
+    .rangechip{margin-bottom:0;padding:5px 11px;font-size:10.5px}
+    .legend{gap:6px 14px;font-size:11px;margin:16px 0 2px}
+    .rangebar{gap:10px}
+    .rb-date{min-width:54px;font-size:11px}
+    #rbReset{padding:4px 11px;font-size:10.5px}
+    footer{font-size:10.5px}
+    #tip{font-size:12.5px;padding:10px 12px}
+  }
+  #chart svg{display:block;width:100%;height:auto}
+  .axis text{font-size:12px;fill:var(--ink-dim)}
+  .axis .unit{fill:var(--ink-faint);font-size:11px}
+  .evt-marker{cursor:pointer}
+  .evt-marker .core{transition:r .18s ease, stroke-width .18s ease}
+  .evt-marker:hover .core{stroke-width:2.6}
+  .evt-marker .halo{transition:opacity .18s ease, r .18s ease;opacity:.16}
+  .evt-marker:hover .halo{opacity:.38}
+  /* tooltip */
+  #tip{
+    position:fixed;z-index:50;pointer-events:none;opacity:0;
+    transform:translateY(4px);
+    transition:opacity .16s ease, transform .16s ease;
+    background:rgba(15,20,30,.93);
+    border:1px solid rgba(232,237,245,.1);
+    border-radius:11px;
+    box-shadow:0 14px 40px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.4);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    padding:11px 14px;max-width:320px;font-size:13px;line-height:1.45;
+  }
+  #tip.show{opacity:1;transform:translateY(0)}
+  #tip .t-date{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:7px}
+  #tip .t-row{display:flex;justify-content:space-between;gap:22px;padding:1.5px 0}
+  #tip .t-row .k{color:var(--ink-dim)}
+  #tip .t-row .v{font-variant-numeric:tabular-nums;font-weight:600}
+  #tip .t-row .v.gas{color:var(--gold)}
+  #tip .t-row .v.imp{color:var(--implied)}
+  #tip .t-gap{
+    margin-top:8px;padding-top:8px;border-top:1px solid rgba(232,237,245,.08);
+    font-weight:600;font-size:12.5px;
+  }
+  #tip .t-gap.up{color:var(--warm-hi)} #tip .t-gap.down{color:var(--cool-hi)} #tip .t-gap.flat{color:var(--ink-dim)}
+  #tip .t-approx{margin-top:6px;font-size:11px;color:var(--ink-faint);font-style:italic}
+  #tip .e-chip{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.16em;
+    padding:3px 9px;border-radius:999px;margin-bottom:8px;
+  }
+  #tip .e-chip.r{background:rgba(244,88,74,.16);color:var(--warm-hi);border:1px solid rgba(255,138,107,.4)}
+  #tip .e-chip.f{background:rgba(51,198,184,.13);color:var(--cool-hi);border:1px solid rgba(95,217,255,.35)}
+  #tip .e-chip.rf{background:linear-gradient(90deg,rgba(244,88,74,.16),rgba(51,198,184,.14));color:var(--gold-soft);border:1px solid rgba(255,201,77,.35)}
+  #tip .e-title{font-weight:700;font-size:14.5px;margin-bottom:2px;color:var(--ink)}
+  #tip .e-date{font-size:11.5px;color:var(--ink-faint);margin-bottom:7px}
+  #tip .e-body{color:rgba(232,237,245,.82)}
+  #tip .e-gap{margin-top:8px;padding-top:8px;border-top:1px solid rgba(232,237,245,.08);font-size:12px;color:var(--ink-dim)}
+  #tip .e-gap b{color:var(--ink);font-weight:600}
+  footer{
+    margin-top:26px;padding-top:16px;border-top:1px solid rgba(232,237,245,.08);
+    font-size:11.5px;line-height:1.65;color:var(--ink-faint);max-width:980px;
+  }
+  footer b{color:var(--ink-dim);font-weight:600}
+  /* intro animation */
+  .fade-in{opacity:0;animation:fadeUp .9s ease forwards}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{
+    0%{r:5;opacity:.55}70%{r:14;opacity:0}100%{r:14;opacity:0}
+  }
+  .pulse-ring{animation:pulse 2.6s ease-out infinite}
+  @media (prefers-reduced-motion: reduce){
+    .fade-in{animation:none;opacity:1}
+    .pulse-ring{animation:none;opacity:0}
+    #tip{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="fade-in">
+    <div>
+      <h1><span class="rockets">Rockets</span><span class="amp">&amp;</span><span class="feathers">Feathers</span></h1>
+      <p class="sub">When crude oil climbs, U.S. pump prices <b>rise like rockets</b>. When crude crashes, they <b>fall like feathers</b>.
+      The shaded gap below — between actual retail gasoline and the price oil alone would imply — is fifty-six years of that asymmetry.</p>
+    </div>
+    <div class="rangechip">1970 – June 2026 · Monthly</div>
+  </header>
+
+  <div class="legend fade-in" style="animation-delay:.15s">
+    <span class="item"><span class="sw-line"></span>Retail gasoline (actual, $/gal)</span>
+    <span class="item"><span class="sw-line implied"></span>Oil-implied gas price</span>
+    <span class="item"><span class="sw-band warm"></span>Pump above what oil implies</span>
+    <span class="item"><span class="sw-band cool"></span>Pump below what oil implies</span>
+    <span class="item" style="color:var(--ink-faint)">● Hover or tap the chart &amp; markers for detail</span>
+  </div>
+
+  <div id="chart" class="fade-in" style="animation-delay:.25s"></div>
+
+  <div class="rangebar fade-in" style="animation-delay:.35s">
+    <span class="rb-label">Window</span>
+    <span class="rb-date" id="rbFrom">Jan 1970</span>
+    <div class="rb-track">
+      <div class="rb-fill" id="rbFill"></div>
+      <input type="range" id="rbLo" min="0" max="677" value="0" step="1" aria-label="Range start">
+      <input type="range" id="rbHi" min="0" max="677" value="677" step="1" aria-label="Range end">
+    </div>
+    <span class="rb-date" id="rbTo">Jun 2026</span>
+    <button id="rbReset" title="Show full history (or double-click the chart)">Reset</button>
+  </div>
+
+  <footer class="fade-in" style="animation-delay:.45s">
+    <b>About this chart.</b> Prices are curated from EIA historical references (WTI spot crude, U.S. regular all-formulations retail gasoline),
+    anchored at known peaks, troughs, and event dates and interpolated between — monthly values are plausible, not precise.
+    EIA's retail gasoline series reliably begins in 1976; <b>earlier retail values are approximate</b> (shown dashed).
+    The <b>oil-implied line</b> is a simplified pass-through model, not a forecast: crude ÷ 42 gal/bbl, plus a slowly-moving long-run markup
+    for refining, taxes, distribution, and retail margin, calibrated so the implied line tracks actual gasoline on average across the full history.
+    Short-lived gaps between the lines are exactly what such a model is meant to expose. Last anchored June 11, 2026.
+  </footer>
+</div>
+
+<div id="tip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================ DATA ============================
+   Anchor points: ["YYYY-MM", WTI $/bbl, retail regular gas $/gal]
+   Anchored to EIA historical references at events, peaks, troughs;
+   linearly interpolated to monthly between anchors.               */
+const ANCHORS = [
+  ["1970-01",  3.4, 0.36], ["1971-06",  3.6, 0.36], ["1972-12",  3.6, 0.37],
+  ["1973-09",  4.3, 0.40], ["1974-01", 10.1, 0.46], ["1974-06", 11.6, 0.55],
+  ["1975-06", 12.2, 0.57], ["1976-06", 13.0, 0.60], ["1977-06", 14.0, 0.63],
+  ["1978-06", 14.4, 0.65], ["1979-01", 15.0, 0.69], ["1979-06", 22.0, 0.86],
+  ["1979-12", 32.5, 1.05], ["1980-04", 39.5, 1.20], ["1980-12", 37.0, 1.25],
+  ["1981-03", 38.0, 1.41], ["1981-12", 35.0, 1.32], ["1982-12", 31.7, 1.22],
+  ["1983-08", 30.5, 1.24], ["1984-08", 29.3, 1.21], ["1985-07", 27.2, 1.21],
+  ["1985-11", 30.8, 1.20], ["1986-01", 22.9, 1.14], ["1986-02", 15.4, 1.06],
+  ["1986-04", 12.8, 0.93], ["1986-07", 11.6, 0.84], ["1986-12", 16.1, 0.84],
+  ["1987-08", 20.3, 0.96], ["1988-10", 13.8, 0.92], ["1989-05", 20.0, 1.06],
+  ["1990-06", 16.9, 1.05], ["1990-08", 27.2, 1.19], ["1990-10", 36.0, 1.38],
+  ["1991-02", 20.5, 1.09], ["1991-12", 19.5, 1.07], ["1992-07", 21.8, 1.17],
+  ["1993-12", 14.5, 1.05], ["1994-07", 19.7, 1.13], ["1995-05", 19.7, 1.20],
+  ["1996-05", 21.2, 1.32], ["1997-01", 25.2, 1.26], ["1997-12", 18.3, 1.14],
+  ["1998-06", 13.7, 1.07], ["1998-12", 11.3, 0.95], ["1999-02", 12.0, 0.92],
+  ["1999-12", 26.1, 1.29], ["2000-06", 31.8, 1.62], ["2000-12", 28.5, 1.45],
+  ["2001-08", 27.4, 1.42], ["2001-12", 19.3, 1.09], ["2002-06", 25.5, 1.38],
+  ["2002-12", 29.4, 1.39], ["2003-03", 33.5, 1.69], ["2003-12", 32.1, 1.49],
+  ["2004-05", 40.3, 2.00], ["2004-12", 43.3, 1.84], ["2005-04", 53.0, 2.24],
+  ["2005-08", 65.0, 2.49], ["2005-09", 65.6, 2.90], ["2005-11", 58.3, 2.26],
+  ["2006-07", 74.4, 2.98], ["2006-10", 59.1, 2.25], ["2007-01", 54.5, 2.24],
+  ["2007-05", 63.5, 3.13], ["2007-10", 85.8, 2.79], ["2008-03",105.5, 3.26],
+  ["2008-06",133.9, 4.05], ["2008-07",133.4, 4.06], ["2008-09",104.1, 3.70],
+  ["2008-10", 76.6, 3.05], ["2008-11", 57.3, 2.15], ["2008-12", 41.1, 1.69],
+  ["2009-02", 39.1, 1.92], ["2009-06", 69.6, 2.63], ["2009-12", 74.5, 2.62],
+  ["2010-05", 73.7, 2.84], ["2010-12", 89.2, 2.99], ["2011-02", 89.6, 3.21],
+  ["2011-04",109.5, 3.80], ["2011-05",100.9, 3.91], ["2011-08", 86.3, 3.64],
+  ["2011-10", 86.4, 3.45], ["2011-12", 98.6, 3.27], ["2012-04",103.3, 3.90],
+  ["2012-07", 87.9, 3.42], ["2012-09", 94.5, 3.85], ["2012-12", 88.2, 3.31],
+  ["2013-07",104.7, 3.59], ["2013-11", 93.9, 3.24], ["2014-06",105.8, 3.69],
+  ["2014-10", 84.4, 3.17], ["2014-12", 59.3, 2.54], ["2015-01", 47.2, 2.12],
+  ["2015-06", 59.8, 2.80], ["2015-08", 42.9, 2.64], ["2015-12", 37.2, 2.04],
+  ["2016-02", 30.3, 1.76], ["2016-06", 48.8, 2.37], ["2016-12", 52.0, 2.25],
+  ["2017-07", 46.6, 2.30], ["2017-09", 49.8, 2.65], ["2017-12", 57.9, 2.48],
+  ["2018-05", 70.0, 2.90], ["2018-10", 70.8, 2.86], ["2018-12", 49.0, 2.31],
+  ["2019-04", 63.9, 2.80], ["2019-12", 59.8, 2.55], ["2020-01", 57.5, 2.55],
+  ["2020-03", 29.2, 2.23], ["2020-04", 16.6, 1.84], ["2020-06", 38.3, 2.08],
+  ["2020-11", 41.0, 2.11], ["2021-03", 62.4, 2.81], ["2021-07", 72.5, 3.13],
+  ["2021-11", 79.2, 3.39], ["2022-01", 83.2, 3.31], ["2022-03",108.5, 4.22],
+  ["2022-06",114.6, 4.93], ["2022-08", 91.5, 4.03], ["2022-09", 84.3, 3.70],
+  ["2022-12", 76.4, 3.21], ["2023-05", 71.6, 3.53], ["2023-09", 89.4, 3.84],
+  ["2023-12", 71.9, 3.12], ["2024-04", 85.4, 3.61], ["2024-09", 70.2, 3.21],
+  ["2024-12", 70.1, 3.01], ["2025-04", 62.5, 3.08], ["2025-08", 65.0, 3.14],
+  ["2025-12", 67.5, 3.02], ["2026-02", 70.0, 3.05], ["2026-04", 74.0, 3.18],
+  ["2026-05", 95.0, 4.50], ["2026-06", 86.0, 4.13]
+];
+
+const EVENTS = [
+  { ym:"1973-10", kind:"r", chip:"ROCKET", title:"Arab Oil Embargo",
+    body:"OPEC's Arab members cut off exports to the U.S. and posted crude prices roughly quadruple within months. Federal price controls cap the pump, so gasoline can't keep up with oil — shortages and gas lines do the adjusting instead.",
+    gap:"<b>Narrowed</b> — gas ran below oil-implied while price controls held the pump down." },
+  { ym:"1979-03", kind:"r", chip:"ROCKET", title:"Iranian Revolution",
+    body:"Iran's output collapses and crude more than doubles into 1980. Pump prices climb fast, but lingering controls keep them under what oil implies — and the gas lines return.",
+    gap:"<b>Narrowed</b> — crude outran the still-regulated pump." },
+  { ym:"1981-01", kind:"r", chip:"ROCKET", title:"U.S. Price Decontrol",
+    body:"Reagan lifts oil and gasoline price controls in his first week in office. Freed from caps, the pump jumps to a record $1.41 by March — a level that, adjusted for inflation, stood for 27 years.",
+    gap:"<b>Widened</b> — the pump caught up with oil, then overshot it." },
+  { ym:"1986-04", kind:"f", chip:"FEATHER", title:"OPEC Price War",
+    body:"Saudi Arabia abandons its swing-producer role and floods the market. Crude collapses roughly 60% in six months — but pump prices fall barely half as far, a textbook feather.",
+    gap:"<b>Widened</b> — gasoline floated well above oil-implied through the collapse." },
+  { ym:"1990-08", kind:"r", chip:"ROCKET", title:"Iraq Invades Kuwait",
+    body:"Crude doubles to $36 by October, and pump prices rocket up within weeks — rising costs always pass through quickly.",
+    gap:"<b>Tracked tightly upward</b>, then feathered back down after Desert Storm." },
+  { ym:"1998-12", kind:"f", chip:"FEATHER", title:"Asian Crisis Glut",
+    body:"Recession across Asia plus an OPEC production overshoot drops crude to $11 — its late-century low. Pump prices take months to drift below $1.",
+    gap:"<b>Widened</b> on the way down — the pump lagged crude's slide." },
+  { ym:"2005-09", kind:"r", chip:"ROCKET", title:"Hurricane Katrina",
+    body:"Katrina knocks out a quarter of Gulf Coast refining capacity. Gasoline spikes about 45¢ in a week while crude barely moves — a rocket launched by refineries, not by oil.",
+    gap:"<b>Widened sharply</b> — the pump jumped with no help from crude." },
+  { ym:"2008-07", kind:"r", chip:"ROCKET", title:"Crude's All-Time Peak",
+    body:"WTI touches $147 a barrel. Retail gasoline peaks at $4.11 — historic, yet still short of what crude implies, as refining margins compress at the top.",
+    gap:"<b>Narrowed</b> — even $4 gasoline couldn't keep pace with $147 oil." },
+  { ym:"2008-11", kind:"f", chip:"FEATHER", title:"Financial-Crisis Crash",
+    body:"Crude loses about 70% in five months as the global economy seizes up. Gasoline lags it downward for weeks — then overshoots as demand and retail margins implode.",
+    gap:"<b>Widened, then snapped below</b> oil-implied as margins collapsed." },
+  { ym:"2011-04", kind:"r", chip:"ROCKET", title:"Arab Spring &amp; Libya",
+    body:"Libya's civil war pulls 1.5 million barrels a day off the market. Gasoline tops $3.90 by May — and stays sticky through that summer's crude selloff.",
+    gap:"<b>Widened</b> — the pump held high long after crude retreated." },
+  { ym:"2014-11", kind:"f", chip:"FEATHER", title:"OPEC Won't Cut — Shale Glut",
+    body:"Facing a wall of U.S. shale supply, OPEC declines to cut output. Crude slides roughly 70% into early 2016; gasoline falls barely half as much across a stretched 18-month decline.",
+    gap:"<b>Widened</b> — the longest feather in the dataset." },
+  { ym:"2020-04", kind:"f", chip:"FEATHER", title:"COVID Crash — Negative WTI",
+    body:"Lockdowns erase demand and WTI futures settle below zero for a day. The pump never follows: gasoline bottoms near $1.77 and holds well above what oil alone implies.",
+    gap:"<b>Widened</b> — gasoline refused to chase oil to the floor." },
+  { ym:"2022-06", kind:"rf", chip:"ROCKET → FEATHER", title:"Ukraine War Records",
+    body:"After Russia's invasion, refining margins blow out: gasoline hits a record $5.01 in June while crude stays below its 2008 peak — then bleeds downward only slowly through the fall.",
+    gap:"<b>Widened</b> — record pump prices on far-from-record oil, fading over months." },
+  { ym:"2026-05", kind:"rf", chip:"ROCKET → FEATHER", title:"Iran Conflict — Hormuz Disruption",
+    body:"Strikes on Iran and disruption around the Strait of Hormuz spike crude into the low $90s; gasoline rockets to $4.55 by May 21. Crude has since fallen about 16% — the pump, as ever, is floating down far more slowly.",
+    gap:"<b>Widened — and still open</b> as of June 2026. A feathers episode, live." }
+];
+
+/* ====================== SERIES CONSTRUCTION ====================== */
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ym2i = s => { const p = s.split("-"); return (+p[0]-1970)*12 + (+p[1]-1); };
+const label = i => MONTHS[i%12] + " " + (1970 + Math.floor(i/12));
+const N = ym2i("2026-06") + 1;
+const I1976 = ym2i("1976-01");
+
+function buildSeries(col){
+  const pts = ANCHORS.map(a => [ym2i(a[0]), a[col]]);
+  const out = new Array(N);
+  let k = 0;
+  for(let i=0;i<N;i++){
+    while(k < pts.length-2 && pts[k+1][0] <= i) k++;
+    const x0=pts[k][0], v0=pts[k][1], x1=pts[k+1][0], v1=pts[k+1][1];
+    out[i] = i<=x0 ? v0 : i>=x1 ? v1 : v0 + (v1-v0)*(i-x0)/(x1-x0);
+  }
+  return out;
+}
+const WTI = buildSeries(1);
+const GAS = buildSeries(2);
+
+/* Oil-implied gas price: crude/42 + slowly-moving long-run markup.
+   Markup = rolling median (±48 mo) of (gas − crude/42), lightly smoothed,
+   so the implied line tracks actual gas on average across each era while
+   leaving short-run rockets/feathers exposed. */
+const rawMk = GAS.map((g,i) => g - WTI[i]/42);
+function median(a){ const s=[...a].sort((x,y)=>x-y), m=s.length>>1;
+  return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+const W = 48;
+let mk = rawMk.map((_,i)=> median(rawMk.slice(Math.max(0,i-W), Math.min(N,i+W+1))));
+mk = mk.map((_,i)=>{ // 13-month boxcar to soften median plateaus
+  const lo=Math.max(0,i-6), hi=Math.min(N-1,i+6);
+  let s=0; for(let j=lo;j<=hi;j++) s+=mk[j];
+  return s/(hi-lo+1);
+});
+const IMP = WTI.map((w,i) => w/42 + mk[i]);
+
+/* ============================ RENDER ============================ */
+const chart = document.getElementById("chart");
+const tip = document.getElementById("tip");
+const SVGNS = "http://www.w3.org/2000/svg";
+const fmt$ = (v,d) => "$" + v.toFixed(d===undefined?2:d);
+let firstRender = true;
+const view = { lo: 0, hi: N-1 };   // current date window (month indices)
+let hideAll = () => {};            // rebound by render(); dismisses tooltip + crosshair
+
+// tap anywhere outside the chart dismisses the tooltip (mobile)
+document.addEventListener("touchstart", e => {
+  if(!(e.target.closest && e.target.closest("#chart"))) hideAll();
+}, {passive:true});
+
+function el(name, attrs, parent){
+  const e = document.createElementNS(SVGNS, name);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+
+function render(){
+  chart.innerHTML = "";
+  const cw = chart.clientWidth || 1100;
+  const small = cw < 600;
+  const ch = small
+    ? Math.max(300, Math.round(cw*0.78))
+    : Math.max(420, Math.min(640, Math.round(cw*0.52)));
+  const ml = small ? 44 : 58, mr = small ? 12 : 18, mt = small ? 22 : 26, mb = small ? 34 : 40;
+  const iw = cw - ml - mr, ih = ch - mt - mb;
+  const i0 = view.lo, i1 = view.hi;
+  let vmax = 0;
+  for(let i=i0;i<=i1;i++){ if(GAS[i]>vmax) vmax=GAS[i]; if(IMP[i]>vmax) vmax=IMP[i]; }
+  let step = vmax > 2.6 ? 1 : vmax > 1.3 ? 0.5 : 0.25;
+  if(small && step < 0.5) step = 0.5; // fewer y ticks on phones
+  const yMax = Math.max(step*2, Math.ceil(vmax*1.06/(step/2))*(step/2));
+  const X = i => ml + ((i-i0)/(i1-i0))*iw;
+  const Y = v => mt + ih*(1 - v/yMax);
+
+  // viewBox only — no width/height attributes; CSS (width:100%, height:auto)
+  // derives the box from the viewBox ratio, which mobile browsers handle reliably.
+  const svg = el("svg", {viewBox:`0 0 ${cw} ${ch}`, role:"img",
+    "aria-label":"Actual U.S. retail gasoline vs. oil-implied gasoline price, 1970 to June 2026"});
+  if(small) svg.setAttribute("class", "small");
+  chart.appendChild(svg);
+
+  /* defs: gradients, glow, clips */
+  const defs = el("defs", {}, svg);
+  const warmGrad = el("linearGradient", {id:"warmGrad", gradientUnits:"userSpaceOnUse",
+    x1:0, y1:mt, x2:0, y2:mt+ih}, defs);
+  el("stop", {offset:"0%","stop-color":"#f87171","stop-opacity":.8}, warmGrad);
+  el("stop", {offset:"100%","stop-color":"#f59e0b","stop-opacity":.38}, warmGrad);
+  const coolGrad = el("linearGradient", {id:"coolGrad", gradientUnits:"userSpaceOnUse",
+    x1:0, y1:mt, x2:0, y2:mt+ih}, defs);
+  el("stop", {offset:"0%","stop-color":"#5fd9ff","stop-opacity":.38}, coolGrad);
+  el("stop", {offset:"100%","stop-color":"#33c6b8","stop-opacity":.8}, coolGrad);
+  const glow = el("filter", {id:"glow", x:"-30%", y:"-30%", width:"160%", height:"160%"}, defs);
+  el("feGaussianBlur", {stdDeviation:3.2, result:"b"}, glow);
+  const fm = el("feMerge", {}, glow);
+  el("feMergeNode", {in:"b"}, fm);
+  el("feMergeNode", {in:"SourceGraphic"}, fm);
+
+  const linePath = (arr, i0, i1) => {
+    let d = "";
+    for(let i=i0;i<=i1;i++) d += (i===i0?"M":"L") + X(i).toFixed(2) + "," + Y(arr[i]).toFixed(2);
+    return d;
+  };
+  const impLine = linePath(IMP, i0, i1);
+
+  // band between actual & implied, clipped by sign
+  let band = linePath(GAS, i0, i1);
+  for(let i=i1;i>=i0;i--) band += "L" + X(i).toFixed(2) + "," + Y(IMP[i]).toFixed(2);
+  band += "Z";
+  const clipAbove = el("clipPath", {id:"clipAbove"}, defs);
+  el("path", {d: impLine + `L${X(i1).toFixed(2)},${mt}L${X(i0).toFixed(2)},${mt}Z`}, clipAbove);
+  const clipBelow = el("clipPath", {id:"clipBelow"}, defs);
+  el("path", {d: impLine + `L${X(i1).toFixed(2)},${mt+ih}L${X(i0).toFixed(2)},${mt+ih}Z`}, clipBelow);
+
+  /* grid + axes */
+  const gGrid = el("g", {class:"axis"}, svg);
+  const nTicks = Math.floor(yMax/step + 1e-9);
+  for(let k=1; k<=nTicks; k++){
+    const v = k*step;
+    el("line", {x1:ml, x2:ml+iw, y1:Y(v), y2:Y(v), stroke:"var(--grid)", "stroke-width":1}, gGrid);
+    const t = el("text", {x:ml-10, y:Y(v)+4, "text-anchor":"end"}, gGrid);
+    t.textContent = "$" + (step < 1 ? v.toFixed(2) : v);
+    if(k===nTicks){
+      const u = el("text", {x:ml-10, y:Y(v)-12, "text-anchor":"end", class:"unit"}, gGrid);
+      u.textContent = "per gal";
+    }
+  }
+  const spanYrs = (i1-i0)/12;
+  const yrStep = small
+    ? (spanYrs>30 ? 20 : spanYrs>12 ? 10 : spanYrs>5 ? 5 : 1)
+    : (spanYrs>30 ? 10 : spanYrs>14 ? 5 : spanYrs>6 ? 2 : 1);
+  for(let yr=1970; yr<=2026; yr+=yrStep){
+    const mi = (yr-1970)*12;
+    if(mi < i0 || mi > i1) continue;
+    const xi = X(mi);
+    el("line", {x1:xi, x2:xi, y1:mt, y2:mt+ih, stroke:"var(--grid)", "stroke-width":1}, gGrid);
+    const t = el("text", {x:xi, y:mt+ih+24, "text-anchor":"middle"}, gGrid);
+    t.textContent = yr;
+  }
+  el("line", {x1:ml, x2:ml+iw, y1:mt+ih, y2:mt+ih, stroke:"rgba(232,237,245,.18)", "stroke-width":1}, gGrid);
+
+  /* bands */
+  const gBand = el("g", {}, svg);
+  el("path", {d:band, fill:"url(#warmGrad)", "clip-path":"url(#clipAbove)"}, gBand);
+  el("path", {d:band, fill:"url(#coolGrad)", "clip-path":"url(#clipBelow)"}, gBand);
+
+  /* implied reference line */
+  el("path", {d:impLine, fill:"none", stroke:"#a4bbdd", "stroke-width":1.5,
+    "stroke-opacity":.9}, svg);
+
+  /* actual gas line: dashed approx pre-1976, glowing solid after */
+  let glowPath = null, mainPath = null;
+  if(i0 < I1976){
+    el("path", {d:linePath(GAS, i0, Math.min(I1976, i1)), fill:"none", stroke:"var(--gold)",
+      "stroke-width":1.8, "stroke-dasharray":"3 5", "stroke-opacity":.6, "stroke-linecap":"round"}, svg);
+  }
+  if(i1 > I1976 || i0 >= I1976){
+    const dPost = linePath(GAS, Math.max(I1976, i0), i1);
+    glowPath = el("path", {d:dPost, fill:"none", stroke:"var(--gold)",
+      "stroke-width":4.5, "stroke-opacity":.28, filter:"url(#glow)", "stroke-linejoin":"round"}, svg);
+    mainPath = el("path", {d:dPost, fill:"none", stroke:"var(--gold)",
+      "stroke-width":2.2, "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
+  }
+
+  /* pulsing 'live' endpoint (only when the window reaches the present) */
+  if(i1 === N-1){
+    const exi = X(N-1), eyi = Y(GAS[N-1]);
+    el("circle", {cx:exi, cy:eyi, r:5, fill:"none", stroke:"var(--gold)",
+      "stroke-width":1.4, class:"pulse-ring"}, svg);
+    el("circle", {cx:exi, cy:eyi, r:3.4, fill:"var(--gold)"}, svg);
+  }
+
+  /* crosshair */
+  const gCross = el("g", {style:"display:none"}, svg);
+  const crossLine = el("line", {y1:mt, y2:mt+ih, stroke:"rgba(232,237,245,.28)",
+    "stroke-width":1, "stroke-dasharray":"2 3"}, gCross);
+  const dotGas = el("circle", {r:4.2, fill:"var(--gold)", stroke:"#0b0e14", "stroke-width":1.5}, gCross);
+  const dotImp = el("circle", {r:3.4, fill:"var(--implied)", stroke:"#0b0e14", "stroke-width":1.5}, gCross);
+
+  /* hover overlay */
+  const overlay = el("rect", {x:ml, y:mt, width:iw, height:ih, fill:"transparent"}, svg);
+
+  /* event markers (above overlay so they take pointer priority) */
+  const gEvt = el("g", {}, svg);
+  EVENTS.forEach(ev => {
+    const i = ym2i(ev.ym);
+    if(i < i0 || i > i1) return;
+    const cx = X(i), cy = Y(GAS[i]);
+    const col = ev.kind==="f" ? "var(--cool-hi)" : ev.kind==="rf" ? "var(--gold)" : "var(--warm-hi)";
+    const g = el("g", {class:"evt-marker"}, gEvt);
+    el("circle", {class:"halo", cx, cy, r:9, fill:col}, g);
+    el("circle", {class:"core", cx, cy, r:3.6, fill:"#0b0e14", stroke:col, "stroke-width":1.8}, g);
+    el("circle", {cx, cy, r: small ? 22 : 13, fill:"transparent"}, g); // hit area (44px tap target on phones)
+    g.addEventListener("mouseenter", e => { hideCross(); showEvtTip(ev, e.clientX, e.clientY); });
+    g.addEventListener("mousemove", e => positionTip(e.clientX, e.clientY));
+    g.addEventListener("mouseleave", hideTip);
+    g.addEventListener("touchstart", e => {
+      e.preventDefault(); e.stopPropagation();
+      hideCross();
+      const t = e.touches[0];
+      showEvtTip(ev, t.clientX, t.clientY);
+    }, {passive:false});
+  });
+
+  /* ---- hover logic ---- */
+  function hideCross(){ gCross.style.display = "none"; }
+  function hideTip(){ tip.classList.remove("show"); }
+
+  function positionTip(cx, cy){
+    if(window.innerWidth < 600){
+      // phones: pin to the bottom of the viewport instead of following the finger
+      tip.style.left = "12px";
+      tip.style.right = "12px";
+      tip.style.top = "auto";
+      tip.style.bottom = "12px";
+      tip.style.maxWidth = "none";
+      return;
+    }
+    tip.style.right = "auto";
+    tip.style.bottom = "auto";
+    tip.style.maxWidth = "320px";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = cx + 18, top = cy - th - 14;
+    if(left + tw > vw - 10) left = cx - tw - 18;
+    if(left < 10) left = 10;
+    if(top < 10) top = cy + 20;
+    if(top + th > vh - 10) top = vh - th - 10;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+
+  function showEvtTip(ev, cx, cy){
+    tip.innerHTML =
+      `<span class="e-chip ${ev.kind}">${ev.chip}</span>` +
+      `<div class="e-title">${ev.title}</div>` +
+      `<div class="e-date">${label(ym2i(ev.ym))}</div>` +
+      `<div class="e-body">${ev.body}</div>` +
+      `<div class="e-gap">Gap: ${ev.gap}</div>`;
+    tip.classList.add("show");
+    positionTip(cx, cy);
+  }
+
+  function handleHover(cx, cy){
+    const r = svg.getBoundingClientRect();
+    const mx = (cx - r.left) * (cw / r.width);
+    let i = i0 + Math.round((mx - ml) / iw * (i1 - i0));
+    i = Math.max(i0, Math.min(i1, i));
+    const xi = X(i), yg = Y(GAS[i]), yi = Y(IMP[i]);
+    gCross.style.display = "";
+    crossLine.setAttribute("x1", xi); crossLine.setAttribute("x2", xi);
+    dotGas.setAttribute("cx", xi); dotGas.setAttribute("cy", yg);
+    dotImp.setAttribute("cx", xi); dotImp.setAttribute("cy", yi);
+
+    const gap = GAS[i] - IMP[i];
+    const cents = Math.round(Math.abs(gap)*100);
+    let gapHtml;
+    if(cents < 3) gapHtml = `<div class="t-gap flat">Gas tracking oil-implied (±${cents}¢)</div>`;
+    else if(gap > 0) gapHtml = `<div class="t-gap up">Gas running ${cents}¢ above oil-implied</div>`;
+    else gapHtml = `<div class="t-gap down">Gas running ${cents}¢ below oil-implied</div>`;
+
+    tip.innerHTML =
+      `<div class="t-date">${label(i)}</div>` +
+      `<div class="t-row"><span class="k">WTI crude</span><span class="v">${fmt$(WTI[i])} <span style="font-weight:400;color:var(--ink-faint)">/bbl</span></span></div>` +
+      `<div class="t-row"><span class="k">Retail gas</span><span class="v gas">${fmt$(GAS[i])} <span style="font-weight:400;color:var(--ink-faint)">/gal</span></span></div>` +
+      `<div class="t-row"><span class="k">Oil-implied</span><span class="v imp">${fmt$(IMP[i])} <span style="font-weight:400;color:var(--ink-faint)">/gal</span></span></div>` +
+      gapHtml +
+      (i < I1976 ? `<div class="t-approx">Retail series approximate before 1976</div>` : ``);
+    tip.classList.add("show");
+    positionTip(cx, cy);
+  }
+  overlay.addEventListener("mousemove", e => handleHover(e.clientX, e.clientY));
+  overlay.addEventListener("mouseleave", () => { hideCross(); hideTip(); });
+  overlay.addEventListener("dblclick", resetRange);
+  // tap to inspect on touch devices (preventDefault stops ghost mouse events)
+  overlay.addEventListener("touchstart", e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    handleHover(t.clientX, t.clientY);
+  }, {passive:false});
+  hideAll = () => { hideCross(); hideTip(); };
+
+  /* intro line-draw, first render only */
+  if(firstRender && mainPath && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    [mainPath, glowPath].forEach(p => {
+      const L = p.getTotalLength();
+      p.style.strokeDasharray = L;
+      p.style.strokeDashoffset = L;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        p.style.transition = "stroke-dashoffset 1.9s cubic-bezier(.4,0,.25,1)";
+        p.style.strokeDashoffset = "0";
+      }));
+      setTimeout(() => { p.style.strokeDasharray = "none"; p.style.transition = "none"; }, 2200);
+    });
+  }
+  firstRender = false;
+}
+
+/* ---- date-range filter wiring ---- */
+const rbLo = document.getElementById("rbLo");
+const rbHi = document.getElementById("rbHi");
+const rbFrom = document.getElementById("rbFrom");
+const rbTo = document.getElementById("rbTo");
+const rbFill = document.getElementById("rbFill");
+const rbReset = document.getElementById("rbReset");
+const MIN_SPAN = 12; // at least one year visible
+
+rbLo.max = rbHi.max = N-1;
+rbLo.value = 0; rbHi.value = N-1;
+
+let raf = null;
+function scheduleRender(){
+  if(raf) return;
+  raf = requestAnimationFrame(() => { raf = null; render(); });
+}
+function syncRangeUI(){
+  rbFrom.textContent = label(view.lo);
+  rbTo.textContent = label(view.hi);
+  const p0 = view.lo/(N-1)*100, p1 = view.hi/(N-1)*100;
+  rbFill.style.left = p0 + "%";
+  rbFill.style.width = (p1 - p0) + "%";
+  rbReset.style.visibility = (view.lo === 0 && view.hi === N-1) ? "hidden" : "visible";
+  // keep the start thumb reachable when both sit near the right edge
+  rbLo.style.zIndex = view.lo > (N-1)*0.9 ? 5 : "";
+}
+rbLo.addEventListener("input", () => {
+  view.lo = Math.min(+rbLo.value, view.hi - MIN_SPAN);
+  rbLo.value = view.lo;
+  syncRangeUI(); scheduleRender();
+});
+rbHi.addEventListener("input", () => {
+  view.hi = Math.max(+rbHi.value, view.lo + MIN_SPAN);
+  rbHi.value = view.hi;
+  syncRangeUI(); scheduleRender();
+});
+function resetRange(){
+  view.lo = 0; view.hi = N-1;
+  rbLo.value = 0; rbHi.value = N-1;
+  syncRangeUI(); scheduleRender();
+}
+rbReset.addEventListener("click", resetRange);
+syncRangeUI();
+
+render();
+let rT;
+window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(render, 120); });
+})();
+</script>
+</body>
+</html>
